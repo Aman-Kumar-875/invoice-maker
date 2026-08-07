@@ -1,0 +1,76 @@
+import { z } from 'zod';
+
+const invoiceItemSchema = z.object({
+  productName: z.string({ required_error: 'Product name is required' }).min(1, 'Product name is required').trim(),
+  hsnCode: z.string().optional().default(''),
+  unit: z.string().optional().default('Nos'),
+  quantity: z.number({ required_error: 'Quantity is required' }).min(1, 'Quantity must be at least 1'),
+  rate: z.number({ required_error: 'Rate is required' }).min(0, 'Rate must be 0 or more'),
+  amount: z.number({ required_error: 'Amount is required' }).min(0, 'Amount must be 0 or more'),
+  gstRate: z.number().optional().default(0),
+  gstAmount: z.number().optional().default(0),
+});
+
+export const createInvoiceSchema = z.object({
+  invoiceDate: z.string().optional().default(() => new Date().toISOString()),
+  customer: z.object({
+    name: z.string({ required_error: 'Customer name is required' }).min(1, 'Customer name is required').trim(),
+    fatherOrHusbandName: z.string().optional().default(''),
+    address: z.string().optional().default(''),
+    villageOrPostOffice: z.string().optional().default(''),
+    tehsil: z.string().optional().default(''),
+    district: z.string().optional().default(''),
+    state: z.string().optional().default(''),
+    pincode: z.string().optional().default(''),
+    mobileNumber: z.string().optional().default(''),
+    gstin: z.string().optional().default(''),
+  }),
+  tractor: z.object({
+    manufacturer: z.string().optional().default(''),
+    model: z.string().optional().default(''),
+    engineNumber: z.string().optional().default(''),
+    chassisNumber: z.string().optional().default(''),
+    manufacturingYear: z.string().optional().default(''),
+    powerKW: z.string().optional().default(''),
+  }),
+  items: z.array(invoiceItemSchema).min(1, 'At least one item is required'),
+  totalAmount: z.number({ required_error: 'Total amount is required' }).min(0),
+  totalGst: z.number().optional().default(0),
+  grandTotal: z.number({ required_error: 'Grand total is required' }).min(0),
+  amountInWords: z.string().optional().default(''),
+  transportMode: z.string().optional().default('Road'),
+  vehicleNumber: z.string().optional().default(''),
+  placeOfSupply: z.string().optional().default(''),
+});
+
+export const updateInvoiceSchema = z.object({
+  invoiceDate: z.string().optional(),
+  customer: z.object({
+    name: z.string().min(1).trim().optional(),
+    fatherOrHusbandName: z.string().optional(),
+    address: z.string().optional(),
+    villageOrPostOffice: z.string().optional(),
+    tehsil: z.string().optional(),
+    district: z.string().optional(),
+    state: z.string().optional(),
+    pincode: z.string().optional(),
+    mobileNumber: z.string().optional(),
+    gstin: z.string().optional(),
+  }).optional(),
+  tractor: z.object({
+    manufacturer: z.string().optional(),
+    model: z.string().optional(),
+    engineNumber: z.string().optional(),
+    chassisNumber: z.string().optional(),
+    manufacturingYear: z.string().optional(),
+    powerKW: z.string().optional(),
+  }).optional(),
+  items: z.array(invoiceItemSchema).min(1).optional(),
+  totalAmount: z.number().min(0).optional(),
+  totalGst: z.number().optional(),
+  grandTotal: z.number().min(0).optional(),
+  amountInWords: z.string().optional(),
+  transportMode: z.string().optional(),
+  vehicleNumber: z.string().optional(),
+  placeOfSupply: z.string().optional(),
+});
